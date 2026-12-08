@@ -27,3 +27,6 @@ Thumbs.db
 # Claude Code: local settings and the private project brief
 .claude/settings.local.json
 CLAUDE.md
+
+# Personal study notes
+notes/
