@@ -1,0 +1,32 @@
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """App settings, read from environment variables and the .env file.
+
+    Field names map to env vars case-insensitively: database_url <- DATABASE_URL.
+    """
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    database_url: str = "postgresql+psycopg://app:app@localhost:5433/airline_support"
+
+    # Azure OpenAI. Optional here so the API and migrations run before Azure is
+    # set up; the LLM client checks they are present when it is created.
+    azure_openai_endpoint: str | None = None
+    azure_openai_api_key: str | None = None
+    azure_openai_api_version: str | None = None
+    azure_openai_chat_deployment: str | None = None
+    azure_openai_embedding_deployment: str | None = None
+
+    embedding_dimensions: int = 1536
+    retrieval_top_k: int = 5
+    refusal_min_similarity: float = 0.30
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Build Settings once and reuse it (also easy to override in tests)."""
+    return Settings()
