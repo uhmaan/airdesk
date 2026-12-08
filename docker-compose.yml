@@ -1,0 +1,27 @@
+# Local infrastructure: PostgreSQL 16 with the pgvector extension.
+# Start:  docker compose up -d
+# Stop:   docker compose down        (data is kept in the named volume)
+# Reset:  docker compose down -v     (deletes the volume and all data)
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: airdesk-db
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app        # local development only, never used in deploy
+      POSTGRES_DB: airline_support
+    ports:
+      # host:container. Host port 5433 avoids clashing with a locally
+      # installed Postgres that already listens on 5432.
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d airline_support"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
