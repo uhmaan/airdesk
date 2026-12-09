@@ -1,6 +1,9 @@
 from fastapi import FastAPI
 
+from app.routers import ask
+
 app = FastAPI(title="airdesk", version="0.1.0")
+app.include_router(ask.router)
 
 
 @app.get("/health")
