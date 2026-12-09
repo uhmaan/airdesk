@@ -22,8 +22,10 @@ target_metadata = Base.metadata
 
 # Take the database URL from DATABASE_URL (.env) instead of alembic.ini, so no
 # credentials live in a committed file. "%" is doubled because ini values treat
-# it as an interpolation character.
-config.set_main_option("sqlalchemy.url", get_settings().database_url.replace("%", "%%"))
+# it as an interpolation character. Tests set the URL themselves beforehand
+# (to point at the test database), so only fill it in when it's missing.
+if not config.get_main_option("sqlalchemy.url"):
+    config.set_main_option("sqlalchemy.url", get_settings().database_url.replace("%", "%%"))
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
