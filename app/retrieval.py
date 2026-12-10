@@ -21,6 +21,11 @@ class RetrievedChunk:
     text: str
     similarity: float  # cosine similarity: 1 = same direction, 0 = unrelated
 
+    @property
+    def heading(self) -> str:
+        """The breadcrumb line every chunk starts with, e.g. "Pets > Pets in the cabin"."""
+        return self.text.split("\n", 1)[0]
+
 
 @dataclass(frozen=True)
 class SearchResult:

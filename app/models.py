@@ -1,16 +1,22 @@
 from datetime import datetime
+from decimal import Decimal
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
+    ARRAY,
     DateTime,
+    Float,
     ForeignKey,
     Index,
+    Integer,
     MetaData,
+    Numeric,
     String,
     Text,
     UniqueConstraint,
     func,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 from app.config import get_settings
@@ -70,3 +76,44 @@ class Chunk(Base):
             postgresql_ops={"embedding": "vector_cosine_ops"},
         ),
     )
+
+
+class RequestLog(Base):
+    """One /ask call, kept for investigation, including failed ones.
+
+    No foreign keys to chunks on purpose: re-ingesting a changed policy deletes
+    its old chunks, but the log must still show what the user was given then.
+    So `retrieved` is a snapshot (id, source, heading, similarity), not a link.
+    """
+
+    __tablename__ = "requests"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    question: Mapped[str] = mapped_column(Text)
+
+    # Outcome. answer is NULL when the request failed (see error).
+    status_code: Mapped[int]
+    answer: Mapped[str | None] = mapped_column(Text)
+    refused: Mapped[bool] = mapped_column(server_default="false")
+    refusal_reason: Mapped[str | None] = mapped_column(Text)
+    error: Mapped[str | None] = mapped_column(Text)
+
+    # Retrieval and citations.
+    retrieved: Mapped[list[dict]] = mapped_column(JSONB, server_default="[]")
+    best_similarity: Mapped[float | None] = mapped_column(Float)
+    cited_chunk_ids: Mapped[list[int]] = mapped_column(ARRAY(Integer), server_default="{}")
+    dropped_citation_ids: Mapped[list[int]] = mapped_column(ARRAY(Integer), server_default="{}")
+
+    # Models, tokens and cost.
+    chat_model: Mapped[str | None] = mapped_column(Text)
+    embedding_model: Mapped[str | None] = mapped_column(Text)
+    embedding_tokens: Mapped[int] = mapped_column(server_default="0")
+    prompt_tokens: Mapped[int] = mapped_column(server_default="0")
+    completion_tokens: Mapped[int] = mapped_column(server_default="0")
+    cost_usd: Mapped[Decimal] = mapped_column(Numeric(10, 6), server_default="0")
+
+    # Timings in milliseconds.
+    retrieval_ms: Mapped[float | None] = mapped_column(Float)
+    generation_ms: Mapped[float | None] = mapped_column(Float)
+    total_ms: Mapped[float | None] = mapped_column(Float)

@@ -66,7 +66,7 @@ def db_session(db_engine: Engine) -> Iterator[Session]:
         yield session
     finally:
         session.rollback()
-        session.execute(text("TRUNCATE documents RESTART IDENTITY CASCADE"))
+        session.execute(text("TRUNCATE documents, requests RESTART IDENTITY CASCADE"))
         session.commit()
         session.close()
 

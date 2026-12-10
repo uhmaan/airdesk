@@ -25,6 +25,12 @@ class Settings(BaseSettings):
     retrieval_top_k: int = 5
     refusal_min_similarity: float = 0.30
 
+    # Prices in USD per 1 million tokens, for the cost estimate in the request
+    # log. Azure list prices, Global deployment (Azure retail price API, Dec 2026).
+    chat_input_usd_per_1m: float = 0.40
+    chat_output_usd_per_1m: float = 1.60
+    embedding_usd_per_1m: float = 0.02
+
 
 @lru_cache
 def get_settings() -> Settings:

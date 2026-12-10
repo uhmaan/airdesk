@@ -16,6 +16,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Literal
 
+import openai
 from pydantic import BaseModel, ValidationError
 from sqlalchemy.orm import Session
 
@@ -70,16 +71,24 @@ class ModelAnswer(BaseModel):
     refused: bool
 
 
-class AnswerFormatError(Exception):
-    """The model's reply wasn't valid JSON for ModelAnswer.
+class AnswerError(Exception):
+    """A request failed after retrieval had run.
 
-    Carries the partial outcome (tokens, timings, retrieved chunks) so the
-    failed request can still be logged.
+    Carries the partial outcome (retrieved chunks, tokens, timings) so the
+    failed request can still be logged in full.
     """
 
     def __init__(self, message: str, outcome: "AskOutcome") -> None:
         super().__init__(message)
         self.outcome = outcome
+
+
+class AnswerFormatError(AnswerError):
+    """The model's reply wasn't valid JSON for ModelAnswer."""
+
+
+class ChatUnavailableError(AnswerError):
+    """The chat model call failed: rate limited after retries, timeout or outage."""
 
 
 @dataclass
@@ -172,7 +181,14 @@ def answer_question(
         return outcome
 
     generation_started = time.perf_counter()
-    chat = llm.chat_json(SYSTEM_PROMPT, build_user_prompt(question, result.chunks), ANSWER_SCHEMA)
+    try:
+        chat = llm.chat_json(
+            SYSTEM_PROMPT, build_user_prompt(question, result.chunks), ANSWER_SCHEMA
+        )
+    except openai.APIError as exc:
+        outcome.generation_ms = _ms_since(generation_started)
+        outcome.total_ms = _ms_since(started)
+        raise ChatUnavailableError(f"Chat model call failed: {exc}", outcome) from exc
     outcome.generation_ms = _ms_since(generation_started)
     outcome.chat_model = chat.model
     outcome.prompt_tokens = chat.prompt_tokens
