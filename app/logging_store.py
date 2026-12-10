@@ -6,6 +6,7 @@ table's shape stays in one file.
 
 from decimal import ROUND_HALF_UP, Decimal
 
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.answer import AskOutcome
@@ -86,3 +87,29 @@ def log_request(
     session.add(row)
     session.commit()
     return row
+
+
+def list_requests(
+    session: Session,
+    *,
+    limit: int,
+    offset: int = 0,
+    refused: bool | None = None,
+    failed: bool | None = None,
+) -> tuple[list[RequestLog], int]:
+    """A page of log rows, newest first, plus how many rows match the filters in total."""
+    query = select(RequestLog)
+    if refused is not None:
+        query = query.where(RequestLog.refused.is_(refused))
+    if failed is True:
+        query = query.where(RequestLog.status_code != 200)
+    elif failed is False:
+        query = query.where(RequestLog.status_code == 200)
+
+    total = session.scalar(select(func.count()).select_from(query.subquery()))
+    rows = session.scalars(query.order_by(RequestLog.id.desc()).limit(limit).offset(offset)).all()
+    return list(rows), total or 0
+
+
+def get_request(session: Session, request_id: int) -> RequestLog | None:
+    return session.get(RequestLog, request_id)
