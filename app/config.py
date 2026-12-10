@@ -31,6 +31,10 @@ class Settings(BaseSettings):
     chat_output_usd_per_1m: float = 1.60
     embedding_usd_per_1m: float = 0.02
 
+    # Web pages allowed to call the API from a browser (CORS). In .env, a JSON
+    # list: CORS_ORIGINS=["https://your-ui.vercel.app"]
+    cors_origins: list[str] = ["http://127.0.0.1:5173", "http://localhost:5173"]
+
 
 @lru_cache
 def get_settings() -> Settings:
