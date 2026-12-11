@@ -284,3 +284,262 @@ button.link {
 .clear {
   align-self: center;
 }
+
+/* ---------------------------------------------------------------- logs */
+
+.logs h1 {
+  font-size: 22px;
+  margin: 0;
+}
+
+.logs h2 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+
+.logs-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.filters {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.filters button {
+  border: 0;
+  background: none;
+  padding: 6px 14px;
+  color: var(--muted);
+}
+
+.filters button + button {
+  border-left: 1px solid var(--border);
+}
+
+.filters button.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+button.secondary {
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.logs-header .secondary {
+  margin-left: auto;
+}
+
+.notice {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.notice.error {
+  background: var(--error);
+  border-color: var(--error-border);
+  color: var(--text);
+}
+
+.notice.warn {
+  background: var(--refused);
+  border-color: var(--refused-border);
+  color: var(--text);
+}
+
+.log-table,
+.chunk-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 14px;
+}
+
+.log-table th,
+.log-table td,
+.chunk-table th,
+.chunk-table td {
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.log-table th,
+.chunk-table th {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+  background: var(--bg);
+}
+
+.log-table tbody tr {
+  cursor: pointer;
+}
+
+.log-table tbody tr:hover {
+  background: var(--accent-soft);
+}
+
+.log-table.loading {
+  opacity: 0.5;
+}
+
+.num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.question {
+  max-width: 380px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge.answered {
+  background: #e7f6ec;
+  color: #1a7f37;
+}
+
+.badge.refused {
+  background: var(--refused);
+  color: #8a5a00;
+}
+
+.badge.failed {
+  background: var(--error);
+  color: #b42318;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 16px;
+  text-decoration: none;
+}
+
+.record {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.record-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.box {
+  margin: 0;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  white-space: pre-wrap;
+}
+
+pre.box {
+  font-size: 13px;
+  overflow-x: auto;
+}
+
+.box.error {
+  background: var(--error);
+  border-color: var(--error-border);
+}
+
+.chunk-table tr.cited {
+  background: #f0f7ff;
+}
+
+.score {
+  position: relative;
+  width: 140px;
+  height: 22px;
+  background: var(--bg);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.score-bar {
+  height: 100%;
+  background: #bfd3ff;
+}
+
+.score span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding-left: 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 24px;
+  margin: 0;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 14px;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
