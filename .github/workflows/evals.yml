@@ -1,0 +1,77 @@
+name: Evals
+
+on:
+  workflow_dispatch:
+    inputs:
+      top_k:
+        description: Chunks to retrieve per question
+        default: "5"
+      min_similarity:
+        description: Refusal threshold
+        default: "0.30"
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: airline_support
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app -d airline_support"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql+psycopg://app:app@localhost:5432/airline_support
+      AZURE_OPENAI_ENDPOINT: ${{ secrets.AZURE_OPENAI_ENDPOINT }}
+      AZURE_OPENAI_API_KEY: ${{ secrets.AZURE_OPENAI_API_KEY }}
+      AZURE_OPENAI_API_VERSION: ${{ secrets.AZURE_OPENAI_API_VERSION }}
+      AZURE_OPENAI_CHAT_DEPLOYMENT: ${{ secrets.AZURE_OPENAI_CHAT_DEPLOYMENT }}
+      AZURE_OPENAI_EMBEDDING_DEPLOYMENT: ${{ secrets.AZURE_OPENAI_EMBEDDING_DEPLOYMENT }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install
+        run: pip install -e ".[dev]"
+
+      - name: Create the schema
+        run: alembic upgrade head
+
+      - name: Ingest the policies (embeds about 10,000 tokens)
+        run: python -m app.ingest
+
+      - name: Run the evals
+        env:
+          TOP_K: ${{ inputs.top_k }}
+          MIN_SIMILARITY: ${{ inputs.min_similarity }}
+        run: python -m evals.run_evals --top-k "$TOP_K" --min-similarity "$MIN_SIMILARITY"
+
+      - name: Show the results table on the run's summary page
+        if: always()
+        run: cat "$(ls -t evals/results/*.md | head -1)" >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Keep the results as a downloadable artifact
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: eval-results
+          path: evals/results/

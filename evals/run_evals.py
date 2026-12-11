@@ -283,8 +283,10 @@ def main() -> int:
     if not args.no_save:
         RESULTS_DIR.mkdir(exist_ok=True)
         stem = started_at.strftime("%Y-%m-%d_%H%M%S")
-        (RESULTS_DIR / f"{stem}.json").write_text(json.dumps(run, indent=2), encoding="utf-8")
-        (RESULTS_DIR / f"{stem}.md").write_text(markdown, encoding="utf-8")
+        (RESULTS_DIR / f"{stem}.json").write_text(
+            json.dumps(run, indent=2) + "\n", encoding="utf-8", newline="\n"
+        )
+        (RESULTS_DIR / f"{stem}.md").write_text(markdown, encoding="utf-8", newline="\n")
         print(f"Saved evals/results/{stem}.json and .md")
     return 0
 

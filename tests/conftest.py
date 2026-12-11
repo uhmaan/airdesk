@@ -3,7 +3,8 @@
 Integration tests use a separate database (airline_support_test by default) so
 they never touch your real data. It's created if missing and migrated with
 Alembic, exactly like a real database. If Postgres isn't reachable, those
-tests are skipped with a message instead of failing.
+tests are skipped with a message instead of failing, unless REQUIRE_DB is set
+(CI sets it, so a broken database can't turn into a quietly green build).
 """
 
 import os
@@ -43,7 +44,10 @@ def db_engine() -> Iterator[Engine]:
             if not exists:
                 conn.execute(text(f'CREATE DATABASE "{url.database}"'))
     except OperationalError as exc:
-        pytest.skip(f"Postgres not reachable (start it with `docker compose up -d`): {exc}")
+        message = f"Postgres not reachable (start it with `docker compose up -d`): {exc}"
+        if os.environ.get("REQUIRE_DB"):
+            pytest.fail(message)
+        pytest.skip(message)
     finally:
         admin.dispose()
 
