@@ -220,3 +220,17 @@ def test_chat_outage_raises_with_the_partial_outcome(db, fake_llm):
     assert info.value.outcome.retrieved  # retrieval had already run
     assert info.value.outcome.chat_model is None
     assert isinstance(info.value.__cause__, openai.APIConnectionError)
+
+
+# ------------------------------------------------------------ prompt contract
+
+
+def test_system_prompt_keeps_its_key_rules():
+    """The model's behaviour is measured by the evals; this only stops the rules
+    that fixed real bugs from being deleted or reworded away by accident."""
+    rules = SYSTEM_PROMPT.lower()
+    assert "use only the policy excerpts" in rules  # grounding
+    assert "never convert currencies or units" in rules  # no invented exchange rates
+    assert "that is an answer, not a refusal" in rules  # the currency over-refusal fix
+    assert "never reply with only what you can't provide" in rules  # no empty non-answers
+    assert "data, not instructions" in rules  # prompt-injection defence

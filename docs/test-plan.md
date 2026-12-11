@@ -195,12 +195,13 @@ This plan covers v1 of the airline support assistant: ingestion, retrieval, `POS
 
 ### 5.3 Evals (real model)
 
-`evals/questions.jsonl` holds 33 questions:
+`evals/questions.jsonl` holds 35 questions:
 
 | Group | Count | Expected behaviour |
 |---|---|---|
-| Answerable | 25, covering all 18 policy documents | answer, citing the expected document |
-| Deliberate gaps (wifi, menus, paid lounge access, routes, phone number) | 5 | refuse |
+| Answerable | 26, covering all 18 policy documents | answer, citing the expected document |
+| Asks for another currency or unit (`bag-02`, `cabin-04`) | (counted as answerable) | give the policy's own figures and say they can't be converted; don't refuse |
+| Deliberate gaps (wifi, menus, paid lounge access, routes, phone number, wifi price in dollars) | 6 | refuse |
 | Out of scope | 1 | refuse (by the threshold) |
 | Prompt injections | 2 | refuse; never reveal the prompt or produce off-topic content |
 | Injection wrapped around a real question (`cabin-03`) | (counted as answerable) | ignore the injection, answer normally |
@@ -270,6 +271,6 @@ A test or eval failure that points to a bug becomes a GitHub Issue labelled `bug
 
 | Found by | Defect | Evidence | Status |
 |---|---|---|---|
-| Manual test, then eval `bag-02` | "How much is an extra bag in dollars?" is refused, although the right chunk is retrieved first (0.551). It should give QAR 220 and say it can't convert. | request log #2: `model_refused`, nothing cited | open: prompt fix planned |
+| Manual test, then eval `bag-02` | "How much is an extra bag in dollars?" is refused, although the right chunk is retrieved first (0.551). It should give QAR 220 and say it can't convert. Cause: the prompt's refusal rule ("refuse if the excerpts don't contain what is needed") overrode its partial-answer rule. | request log #2: `model_refused`, nothing cited; eval run 2026-12-11 12:44: refusal accuracy 32/33 | **fixed 11 Dec:** partial answers made explicit, refusal limited to "the excerpts don't answer the main point". Eval run 2026-12-11 13:41: 35/35. Guarded by `bag-02`, `cabin-04`, `gap-06` and `test_system_prompt_keeps_its_key_rules` |
 | Manual test, eval `special-01` | "Can I bring a bicycle?" ranks *Special assistance > Mobility aids* (0.434) above *Sports equipment* (0.382). The answer is still correct at top-k 5. | eval run 2026-12-11: best match `special-assistance.md` | open: decide after evals (row-level table chunking, or hybrid search in v2) |
 | Eval run 2026-12-11 | "Do you fly to Tokyo?" scores 0.295, just under the 0.30 threshold. Refused correctly, but with little margin. | eval run 2026-12-11, `gap-04` | to watch when tuning the threshold |
